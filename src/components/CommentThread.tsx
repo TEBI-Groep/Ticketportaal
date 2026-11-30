@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import type { TicketAttachment, TicketComment } from "@/lib/types";
 import { formatDateTime, ROLE_LABEL } from "@/lib/labels";
 import { MAX_ATTACHMENT_LABEL } from "@/lib/attachment-rules";
+import { linkifyText } from "@/lib/linkify";
 import { addCommentAction } from "@/app/actions/comments";
 import { uploadTicketAttachment } from "@/lib/upload-attachment";
 import styles from "./CommentThread.module.css";
@@ -144,7 +145,8 @@ export function CommentThread({
                   </time>
                 </div>
                 {comment.tekst.trim() ? (
-                  <p className={styles.body}>{comment.tekst}</p>
+                  // Linkify pasted http(s)/www URLs so Updates & vragen are clickable.
+                  <p className={styles.body}>{linkifyText(comment.tekst)}</p>
                 ) : null}
                 {attachments.length > 0 ? (
                   <ul className={styles.attachments}>

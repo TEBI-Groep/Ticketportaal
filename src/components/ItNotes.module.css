@@ -97,6 +97,18 @@
   white-space: pre-wrap;
 }
 
+/* Clickable pasted URLs inside Interne notities. */
+.body a {
+  color: var(--brand, #2563eb);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  word-break: break-word;
+}
+
+.body a:hover {
+  color: var(--brand-ink, #1d4ed8);
+}
+
 .compose {
   display: grid;
   gap: var(--space-2);
