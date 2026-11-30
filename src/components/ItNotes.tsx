@@ -15,6 +15,7 @@ import {
   setItNoteReactionAction,
 } from "@/app/actions/it-notes";
 import { IT_NOTE_REACTION_EMOJIS } from "@/lib/it-note-reactions";
+import { linkifyText } from "@/lib/linkify";
 import styles from "./ItNotes.module.css";
 
 /** Group reactions by emoji for the compact chip row. */
@@ -299,7 +300,8 @@ export function ItNotes({
                         {formatDateTime(note.createdAt)}
                       </time>
                     </div>
-                    <p className={styles.body}>{note.tekst}</p>
+                    {/* Linkify pasted http(s)/www URLs in Interne notities. */}
+                    <p className={styles.body}>{linkifyText(note.tekst)}</p>
                     {note.mentions.length > 0 ? (
                       <div
                         className={styles.mentionRow}

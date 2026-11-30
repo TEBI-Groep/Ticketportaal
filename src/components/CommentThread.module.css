@@ -84,6 +84,18 @@
   white-space: pre-wrap;
 }
 
+/* Clickable pasted URLs inside Updates & vragen. */
+.body a {
+  color: var(--brand, #2563eb);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  word-break: break-word;
+}
+
+.body a:hover {
+  color: var(--brand-ink, #1d4ed8);
+}
+
 /* Compact bijlagen under an update — same preview language as Bijlagen. */
 .attachments {
   list-style: none;

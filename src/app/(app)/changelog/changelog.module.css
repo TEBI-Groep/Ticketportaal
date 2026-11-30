@@ -1,19 +1,30 @@
-/* Beheerder changelog — simple timeline list matching page shell spacing. */
+/* Beheerder changelog — day-grouped timeline matching page shell spacing. */
 
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  /* Two day cards side by side on wide screens; text keeps a readable wrap. */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
 }
 
-.item {
+@media (min-width: 56rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* One card per calendar day; multiple ship notes stack inside. */
+.day {
   padding: var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius, 8px);
   background: var(--surface-raised);
+  /* Stretch to the grid cell so paired days align cleanly. */
+  min-width: 0;
 }
 
 .date {
@@ -21,7 +32,27 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink-muted);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.dayEntries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.item {
+  margin: 0;
+  padding: 0;
+}
+
+/* Soft divider between same-day items (not before the first). */
+.item + .item {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
 .title {
@@ -37,6 +68,7 @@
   margin: var(--space-2) 0 0;
   color: var(--ink-soft);
   line-height: 1.45;
+  /* Keep a readable line length inside each day card (~same wrap as before). */
   max-width: 42rem;
 }
 
