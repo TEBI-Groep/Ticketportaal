@@ -69,6 +69,8 @@ const NAV_ITEMS: Array<{
   { href: "/afgerond", label: "Afgerond", short: "Klaar" },
   // Mijn werk lives on Overzicht (top-right) for now — not in the nav bar.
   { href: "/gebruikers", label: "Gebruikers", short: "Users", itOnly: true },
+  // Product ship notes — Beheerder-only curated changelog (not ticket activity).
+  { href: "/changelog", label: "Changelog", short: "Log", itOnly: true },
 ];
 
 function badgeToneForKey(key: BadgeKey): BadgeTone {
