@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUitvoerder } from "@/data/auth";
-import { getChangelogEntries } from "@/data/changelog";
+import { getChangelogEntries, groupChangelogByDate } from "@/data/changelog";
 import styles from "./changelog.module.css";
 
 export const metadata: Metadata = {
@@ -21,10 +21,11 @@ function formatChangelogDate(isoDate: string): string {
 /**
  * Beheerder-only product changelog — manually curated ship notes,
  * not ticket activity. Non-uitvoerders are redirected by requireUitvoerder.
+ * Same-day updates are grouped under one date heading.
  */
 export default async function ChangelogPage() {
   await requireUitvoerder();
-  const entries = getChangelogEntries();
+  const days = groupChangelogByDate(getChangelogEntries());
 
   return (
     <div className="page">
@@ -36,17 +37,26 @@ export default async function ChangelogPage() {
         </p>
       </header>
 
-      {entries.length === 0 ? (
+      {days.length === 0 ? (
         <p className={styles.empty}>Nog geen changelog-items.</p>
       ) : (
         <ol className={styles.list}>
-          {entries.map((entry) => (
-            <li key={`${entry.date}-${entry.title}`} className={styles.item}>
-              <time className={styles.date} dateTime={entry.date}>
-                {formatChangelogDate(entry.date)}
+          {days.map((day) => (
+            <li key={day.date} className={styles.day}>
+              <time className={styles.date} dateTime={day.date}>
+                {formatChangelogDate(day.date)}
               </time>
-              <h2 className={styles.title}>{entry.title}</h2>
-              <p className={styles.description}>{entry.description}</p>
+              <ul className={styles.dayEntries}>
+                {day.entries.map((entry) => (
+                  <li
+                    key={`${entry.date}-${entry.title}`}
+                    className={styles.item}
+                  >
+                    <h2 className={styles.title}>{entry.title}</h2>
+                    <p className={styles.description}>{entry.description}</p>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ol>

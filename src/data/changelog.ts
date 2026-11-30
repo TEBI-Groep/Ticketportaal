@@ -79,3 +79,27 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
 export function getChangelogEntries(): ChangelogEntry[] {
   return CHANGELOG_ENTRIES;
 }
+
+export type ChangelogDayGroup = {
+  date: string;
+  entries: ChangelogEntry[];
+};
+
+/**
+ * Collapse entries that share a calendar day into one group.
+ * Preserves newest-first order of both days and items within a day.
+ */
+export function groupChangelogByDate(
+  entries: ChangelogEntry[] = CHANGELOG_ENTRIES,
+): ChangelogDayGroup[] {
+  const groups: ChangelogDayGroup[] = [];
+  for (const entry of entries) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === entry.date) {
+      last.entries.push(entry);
+    } else {
+      groups.push({ date: entry.date, entries: [entry] });
+    }
+  }
+  return groups;
+}
