@@ -4,9 +4,17 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  /* Two day cards side by side on wide screens; text keeps a readable wrap. */
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--space-5);
+}
+
+@media (min-width: 56rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 
 /* One card per calendar day; multiple ship notes stack inside. */
@@ -15,6 +23,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius, 8px);
   background: var(--surface-raised);
+  /* Stretch to the grid cell so paired days align cleanly. */
+  min-width: 0;
 }
 
 .date {
@@ -58,6 +68,7 @@
   margin: var(--space-2) 0 0;
   color: var(--ink-soft);
   line-height: 1.45;
+  /* Keep a readable line length inside each day card (~same wrap as before). */
   max-width: 42rem;
 }
 
