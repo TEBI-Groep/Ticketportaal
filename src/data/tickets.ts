@@ -218,6 +218,19 @@ export async function getRanglijstTickets(): Promise<Ticket[]> {
   return getNetsuiteTickets();
 }
 
+/**
+ * True when the ticket is linked only to afdeling IT (no other afdeling).
+ * Used to keep internal IT-only NetSuite work off the public Netsuite list.
+ */
+function isItOnlyAfdeling(ticket: Ticket): boolean {
+  return (
+    ticket.afdelingen.length === 1 &&
+    ticket.afdelingen[0].localeCompare("IT", "nl", {
+      sensitivity: "accent",
+    }) === 0
+  );
+}
+
 export async function getNetsuiteTickets(): Promise<Ticket[]> {
   if (!isSupabaseConfigured()) return [];
   try {
@@ -238,6 +251,8 @@ export async function getNetsuiteTickets(): Promise<Ticket[]> {
     if (!data) return [];
     return (data as unknown as TicketRow[])
       .map(mapTicket)
+      // Hide tickets that belong only to afdeling IT; IT+other still shows.
+      .filter((ticket) => !isItOnlyAfdeling(ticket))
       .sort((a, b) => {
         const avgDiff = ratingGemiddelde(b) - ratingGemiddelde(a);
         if (avgDiff !== 0) return avgDiff;
