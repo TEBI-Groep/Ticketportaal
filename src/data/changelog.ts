@@ -15,9 +15,22 @@ export type ChangelogEntry = {
 
 /**
  * Newest first. Seeded with recent Fase 2 / Netsuite / links work.
- * Edit this list to publish updates on /changelog.
+ * Habit: every notable product PR should add an entry here (same PR or
+ * immediately after merge) so /changelog stays current for Beheerders.
  */
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    date: "2026-11-30",
+    title: "Klikbare links in updates en notities",
+    description:
+      "Geplakte website-URL’s (http/https en www.) in Updates & vragen en Interne notities zijn nu aanklikbaar en openen in een nieuw tabblad.",
+  },
+  {
+    date: "2026-11-30",
+    title: "Changelog-pagina voor Beheerders",
+    description:
+      "Nieuwe /changelog-pagina in de navigatie (alleen Beheerder) met handmatig bijgehouden productupdates van Ticketportaal.",
+  },
   {
     date: "2026-11-30",
     title: "Netsuite verbergt IT-only tickets",
