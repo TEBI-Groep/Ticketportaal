@@ -1,0 +1,68 @@
+/**
+ * Manually curated product changelog for Beheerders.
+ * Add a new entry at the top when shipping a notable Ticketportaal change
+ * (not ticket activity). Keep descriptions short and user-facing.
+ */
+
+export type ChangelogEntry = {
+  /** ISO date (YYYY-MM-DD) of the ship / merge. */
+  date: string;
+  /** Short headline shown as the entry title. */
+  title: string;
+  /** One or two sentences describing what changed for Beheerders. */
+  description: string;
+};
+
+/**
+ * Newest first. Seeded with recent Fase 2 / Netsuite / links work.
+ * Edit this list to publish updates on /changelog.
+ */
+export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    date: "2026-11-30",
+    title: "Netsuite verbergt IT-only tickets",
+    description:
+      "Tickets die alleen bij afdeling IT horen verschijnen niet meer op de Netsuite-pagina. Tickets met IT plus een andere afdeling blijven zichtbaar.",
+  },
+  {
+    date: "2026-11-27",
+    title: "Hoofd- en onderliggende tickets koppelen",
+    description:
+      "Beheerders kunnen onder Interne notities een hoofdticket of onderliggend ticket koppelen. Een ticket mag maximaal één hoofdticket hebben.",
+  },
+  {
+    date: "2026-11-27",
+    title: "Gerelateerde en dubbele tickets",
+    description:
+      "Op ticketdetail (Interne notities) kun je tickets als gerelateerd of als duplicaat markeren, compact en alleen voor Beheerders.",
+  },
+  {
+    date: "2026-11-27",
+    title: "Bijlagen bij Updates & vragen",
+    description:
+      "Bij een update of vraag kun je bestanden meesturen. Die bijlagen verschijnen ook in de ticket-Bijlagen sectie.",
+  },
+  {
+    date: "2026-11-27",
+    title: "Verlopen streefdatum in ticketlijsten",
+    description:
+      "Rijen met een streefdatum in het verleden krijgen een zachte rode tint. Afgeronde en afgewezen tickets worden niet meer rood getoond.",
+  },
+  {
+    date: "2026-11-26",
+    title: "Tickets met inbound mail verwijderen",
+    description:
+      "Tickets die via Missive-mail comments hebben gekregen, kun je weer verwijderen zonder foreign-key fouten.",
+  },
+  {
+    date: "2026-11-26",
+    title: "Bedrijf, Infra en Netsuite-navigatie",
+    description:
+      "Bedrijf en Infra op tickets, meerdere afdelingen per gebruiker, en Netsuite als startpagina in de navigatie.",
+  },
+];
+
+/** Returns changelog entries newest-first (source order is already newest-first). */
+export function getChangelogEntries(): ChangelogEntry[] {
+  return CHANGELOG_ENTRIES;
+}
