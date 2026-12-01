@@ -21,6 +21,12 @@ export type ChangelogEntry = {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Vet en cursief in omschrijving",
+    description:
+      "In de ticketomschrijving kun je tekst vet (**tekst**) of cursief (*tekst*) maken via de knoppen of markdown. Opmaak wordt veilig getoond bij aanmaken, bewerken en bekijken.",
+  },
+  {
+    date: "2026-12-01",
     title: "Volledig ticket aanmaken voor Beheerders",
     description:
       "Bij Ticket aanmaken kunnen Beheerders direct status, melder, eigenaar, streefdatum, omvang, oplossing en elk bedrijf invullen — dezelfde velden als op ticketdetail. Tickets namens een andere melder worden niet meer geblokkeerd door RLS.",
