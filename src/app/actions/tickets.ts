@@ -39,6 +39,16 @@ export interface CreateTicketInput {
   prive?: boolean;
   /** Company scope; forced to Bedrijfsbreed for certain afdelingen. */
   bedrijf?: TicketBedrijf;
+  /**
+   * Beheerder-only extras (ignored for managers). Match IT detail fields
+   * so uitvoerders can fill everything at create time.
+   */
+  status?: TicketStatus;
+  melderId?: string;
+  eigenaarId?: string | null;
+  streefdatum?: string | null;
+  omvang?: TicketSize | null;
+  oplossingSamenvatting?: string | null;
 }
 
 /** Allowed create-time prioriteit values (rejects forged form input). */
@@ -48,6 +58,20 @@ const CREATE_PRIORITIES: readonly TicketPriority[] = [
   "hoog",
   "spoed",
 ];
+
+/** Status values Beheerder may set on create (same set as IT edit). */
+const CREATE_STATUSES: readonly TicketStatus[] = [
+  "nieuw",
+  "ingepland",
+  "in_behandeling",
+  "wacht_op_melder",
+  "wacht_op_publicatie",
+  "afgerond",
+  "afgewezen",
+];
+
+/** Omvang values Beheerder may set on create. */
+const CREATE_SIZES: readonly TicketSize[] = ["S", "M", "L", "XL", "XXL"];
 
 /** Legacy Impact placeholder — column stays NOT NULL; UI no longer collects it. */
 const LEGACY_IMPACT_PLACEHOLDER: TicketImpact = "wens";
@@ -155,9 +179,15 @@ export async function createTicketAction(
       ? input.prioriteit
       : "laag";
 
+    const isBeheerder = user.rol === "uitvoerder";
     const userBedrijf = (user.bedrijf as UserBedrijf) ?? "TEBI";
-    // Create: only own bedrijf or Bedrijfsbreed (Beheer can change later).
-    if (
+
+    // Managers: only own bedrijf or Bedrijfsbreed. Beheerder: any TEBI/VK/SPL/Bedrijfsbreed.
+    if (isBeheerder) {
+      if (input.bedrijf && !isTicketBedrijf(input.bedrijf)) {
+        return { ok: false, error: "Ongeldig bedrijf." };
+      }
+    } else if (
       input.bedrijf &&
       !isAllowedCreateTicketBedrijf(
         input.bedrijf,
@@ -174,7 +204,56 @@ export async function createTicketAction(
       input.bedrijf,
       input.afdelingen,
       userBedrijf,
+      { allowAnyBedrijf: isBeheerder },
     );
+
+    // Beheerder may set melder / status / eigenaar / streefdatum / omvang / oplossing.
+    let melderId = user.id;
+    let status: TicketStatus = "nieuw";
+    let eigenaarId: string | null = null;
+    let streefdatum: string | null = null;
+    let omvang: TicketSize | null = null;
+    let oplossingSamenvatting: string | null = null;
+
+    if (isBeheerder) {
+      if (input.melderId) {
+        const { data: melder } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("id", input.melderId)
+          .maybeSingle();
+        if (!melder?.id) {
+          return { ok: false, error: "Onbekende melder." };
+        }
+        melderId = melder.id;
+      }
+
+      if (input.status && CREATE_STATUSES.includes(input.status)) {
+        status = input.status;
+      }
+
+      if (input.eigenaarId) {
+        const { data: eigenaar } = await supabase
+          .from("profiles")
+          .select("id, rol")
+          .eq("id", input.eigenaarId)
+          .maybeSingle();
+        if (!eigenaar?.id || eigenaar.rol !== "uitvoerder") {
+          return { ok: false, error: "Eigenaar moet een Beheerder zijn." };
+        }
+        eigenaarId = eigenaar.id;
+      } else {
+        eigenaarId = null;
+      }
+
+      // Empty string / whitespace → null (cleared date).
+      streefdatum = input.streefdatum?.trim() || null;
+      omvang =
+        input.omvang && CREATE_SIZES.includes(input.omvang)
+          ? input.omvang
+          : null;
+      oplossingSamenvatting = input.oplossingSamenvatting?.trim() || null;
+    }
 
     const { data, error } = await supabase
       .from("tickets")
@@ -186,8 +265,12 @@ export async function createTicketAction(
         // Impact is retired in UX; write a neutral legacy value for NOT NULL.
         impact: LEGACY_IMPACT_PLACEHOLDER,
         prioriteit,
-        melder_id: user.id,
-        status: "nieuw",
+        melder_id: melderId,
+        eigenaar_id: eigenaarId,
+        status,
+        streefdatum,
+        omvang,
+        oplossing_samenvatting: oplossingSamenvatting,
         vertrouwelijk: Boolean(input.prive),
         bedrijf,
       })
@@ -213,14 +296,14 @@ export async function createTicketAction(
     // Melder starts watching their own ticket (for update e-mails).
     await supabase.from("ticket_watchers").insert({
       ticket_id: data.id,
-      user_id: user.id,
+      user_id: melderId,
       reason: "melder",
     });
 
-    // Ontvangstbevestiging (in-app + Missive mail when configured).
+    // Ontvangstbevestiging for the melder (in-app + Missive mail when configured).
     await notifyTicketUsers({
       ticketId: data.id,
-      recipientIds: [user.id],
+      recipientIds: [melderId],
       kind: "ticket_created",
       title: "Je ticket is aangemaakt",
       // No body — mail already shows ticketnummer · onderwerp.
@@ -228,6 +311,22 @@ export async function createTicketAction(
       includeActor: true,
       payload: { actorId: user.id },
     });
+
+    // Notify Beheerder when someone else is assigned as eigenaar on create.
+    if (eigenaarId && eigenaarId !== user.id) {
+      await notifyTicketUsers({
+        ticketId: data.id,
+        recipientIds: [eigenaarId],
+        kind: "ticket_eigenaar_assigned",
+        title: `${user.naam} maakte je eigenaar`,
+        body:
+          data.ticketnummer && data.onderwerp
+            ? `${data.ticketnummer} · ${data.onderwerp}`
+            : (data.ticketnummer ?? "Ticket"),
+        payload: { actorId: user.id, actorNaam: user.naam },
+      });
+    }
+
     await flushPendingEmailDeliveries({ ticketId: data.id });
 
     revalidateTicketPaths(data.id);
