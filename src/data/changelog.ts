@@ -23,7 +23,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     date: "2026-12-01",
     title: "Volledig ticket aanmaken voor Beheerders",
     description:
-      "Bij Ticket aanmaken kunnen Beheerders direct status, melder, eigenaar, streefdatum, omvang, oplossing en elk bedrijf invullen — dezelfde velden als op ticketdetail.",
+      "Bij Ticket aanmaken kunnen Beheerders direct status, melder, eigenaar, streefdatum, omvang, oplossing en elk bedrijf invullen — dezelfde velden als op ticketdetail. Tickets namens een andere melder worden niet meer geblokkeerd door RLS.",
   },
   {
     date: "2026-11-30",
