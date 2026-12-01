@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { CommentThread } from "@/components/CommentThread";
+import { RichText } from "@/components/RichText";
 import { PriorityBadge, StatusBadge } from "@/components/StatusBadge";
 import { StarRating } from "@/components/StarRating";
 import { TicketAttachments } from "@/components/TicketAttachments";
@@ -201,9 +202,10 @@ async function TicketDetailContent({
             </dl>
 
             <h2>Omschrijving</h2>
-            <p style={{ color: "var(--ink-soft)", marginBottom: "1.25rem" }}>
-              {ticket.omschrijving}
-            </p>
+            {/* Safe **bold** / *italic* display (no HTML injection). */}
+            <div style={{ marginBottom: "1.25rem" }}>
+              <RichText text={ticket.omschrijving} />
+            </div>
 
             {ticket.oplossingSamenvatting ? (
               <>

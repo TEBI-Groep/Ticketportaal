@@ -1,0 +1,51 @@
+/* Tiny B/I toolbar above omschrijving textareas. */
+
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.buttons {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.btn {
+  min-width: 1.85rem;
+  height: 1.85rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* Shared display class for formatted omschrijving bodies. */
+.richBody {
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 0;
+}

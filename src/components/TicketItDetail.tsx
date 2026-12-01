@@ -12,8 +12,10 @@ import {
 import { useRouter } from "next/navigation";
 import { patchTicketItAction } from "@/app/actions/tickets";
 import { CommentThread } from "@/components/CommentThread";
+import { FormatToolbar } from "@/components/FormatToolbar";
 import { ItNotes } from "@/components/ItNotes";
 import { ItTicketDelete } from "@/components/ItTicketDelete";
+import { RichText } from "@/components/RichText";
 import { PriorityBadge, StatusBadge } from "@/components/StatusBadge";
 import { StarRating } from "@/components/StarRating";
 import { TicketAttachments } from "@/components/TicketAttachments";
@@ -434,9 +436,11 @@ export function TicketItDetail({
         </dl>
 
         <h2>Omschrijving</h2>
+        {/* Supports **bold** / *italic* via FormatToolbar + RichText display. */}
         <InlineTextarea
           label="Omschrijving"
           value={local.omschrijving}
+          richText
           pending={pending}
           error={errorKey === "omschrijving" ? fieldError : null}
           onSave={(omschrijving) => {
@@ -683,6 +687,7 @@ function InlineTextarea({
   value,
   placeholder,
   emptyDisplay = "—",
+  richText = false,
   pending,
   error,
   onSave,
@@ -691,6 +696,8 @@ function InlineTextarea({
   value: string;
   placeholder?: string;
   emptyDisplay?: string;
+  /** When true, show FormatToolbar and render ** / * on display. */
+  richText?: boolean;
   pending: boolean;
   error: string | null;
   onSave: (value: string) => void;
@@ -720,9 +727,22 @@ function InlineTextarea({
           aria-label={`${label} bewerken`}
           disabled={pending}
           onClick={() => setEditing(true)}
-          style={{ color: "var(--ink-soft)", marginBottom: "1.25rem" }}
+          style={{
+            color: "var(--ink-soft)",
+            marginBottom: "1.25rem",
+            whiteSpace: "pre-wrap",
+            textAlign: "left",
+          }}
         >
-          {value.trim() ? value : emptyDisplay}
+          {value.trim() ? (
+            richText ? (
+              <RichText text={value} as="span" />
+            ) : (
+              value
+            )
+          ) : (
+            emptyDisplay
+          )}
         </button>
         <FieldError error={error} />
       </div>
@@ -731,6 +751,13 @@ function InlineTextarea({
 
   return (
     <div style={{ marginBottom: "1.25rem" }}>
+      {richText ? (
+        <FormatToolbar
+          value={draft}
+          onChange={setDraft}
+          textareaRef={ref}
+        />
+      ) : null}
       <textarea
         ref={ref}
         className={`textarea-input ${styles.editorTextarea}`}

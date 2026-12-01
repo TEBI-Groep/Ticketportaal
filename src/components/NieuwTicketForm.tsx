@@ -12,6 +12,7 @@ import {
 } from "react";
 import { searchSimilarTicketsAction } from "@/app/actions/search";
 import { createTicketAction } from "@/app/actions/tickets";
+import { FormatToolbar } from "@/components/FormatToolbar";
 import { SimilarTickets } from "@/components/SimilarTickets";
 import {
   allowedTicketBedrijven,
@@ -75,6 +76,8 @@ export function NieuwTicketForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [onderwerp, setOnderwerp] = useState("");
+  // Controlled so FormatToolbar can wrap selection with ** / *.
+  const [omschrijving, setOmschrijving] = useState("");
   const [systeem, setSysteem] = useState<TicketSystem>("Netsuite");
   // Controlled so we can warn when the user picks Spoed.
   const [prioriteit, setPrioriteit] = useState<TicketPriority>("laag");
@@ -92,6 +95,7 @@ export function NieuwTicketForm({
   const [similar, setSimilar] = useState<Ticket[]>([]);
   const [searchPending, startSearch] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const omschrijvingRef = useRef<HTMLTextAreaElement>(null);
   const lockedBedrijfsbreed = forcesBedrijfsbreed(afdelingen);
   // Managers: own + Bedrijfsbreed. Beheerder: full TEBI/VK/SPL/Bedrijfsbreed.
   const bedrijfOptions = isBeheerder
@@ -145,7 +149,7 @@ export function NieuwTicketForm({
         type: String(form.get("type") ?? "wijziging") as TicketType,
         systeem: String(form.get("systeem") ?? "Netsuite") as TicketSystem,
         onderwerp: String(form.get("onderwerp") ?? ""),
-        omschrijving: String(form.get("omschrijving") ?? ""),
+        omschrijving,
         afdelingen,
         // User-selected Prioriteit (default Laag); Impact is no longer collected.
         prioriteit,
@@ -184,6 +188,7 @@ export function NieuwTicketForm({
 
       // Reset controlled fields so a soft-nav glitch does not leave a filled form.
       setOnderwerp("");
+      setOmschrijving("");
       setSysteem("Netsuite");
       setPrioriteit("laag");
       setAfdelingen(
@@ -292,11 +297,20 @@ export function NieuwTicketForm({
 
       <div className="form-field">
         <label htmlFor="omschrijving">Omschrijving</label>
+        {/* Lightweight **bold** / *italic* — no heavy rich-text editor. */}
+        <FormatToolbar
+          value={omschrijving}
+          onChange={setOmschrijving}
+          textareaRef={omschrijvingRef}
+        />
         <textarea
           id="omschrijving"
           name="omschrijving"
+          ref={omschrijvingRef}
           className="textarea-input"
           required
+          value={omschrijving}
+          onChange={(e) => setOmschrijving(e.target.value)}
           placeholder="Wat gebeurt er, wat verwacht je, wie heeft er last van?"
         />
       </div>
