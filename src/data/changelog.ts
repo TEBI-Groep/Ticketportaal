@@ -21,6 +21,12 @@ export type ChangelogEntry = {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-01",
+    title: "Meldingenbel toont actuele inbox",
+    description:
+      "De meldingenlijst wordt opnieuw geladen bij het openen van de bel, zodat een ongelezen-badge niet meer bij een lege “Nog geen meldingen”-lijst blijft hangen tot een paginaverversing.",
+  },
+  {
+    date: "2026-12-01",
     title: "Vet en cursief in omschrijving",
     description:
       "In de ticketomschrijving kun je tekst vet (**tekst**) of cursief (*tekst*) maken via de knoppen of markdown. Opmaak wordt veilig getoond bij aanmaken, bewerken en bekijken.",

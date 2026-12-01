@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  countUnreadNotificationsAction,
   deleteAllNotificationsAction,
   deleteNotificationAction,
   listMyNotificationsAction,
@@ -74,18 +75,28 @@ export function NotificationBell({
     };
   }, [open]);
 
-  async function ensureLoaded() {
-    if (items !== null || loading) return;
+  /**
+   * Always refetch list + unread count when opening the panel.
+   * A one-shot cache left the badge (SSR/layout) ahead of a stale empty list.
+   */
+  async function refreshInbox() {
     setLoading(true);
-    const list = await listMyNotificationsAction();
-    setItems(list);
-    setLoading(false);
+    try {
+      const [list, count] = await Promise.all([
+        listMyNotificationsAction(),
+        countUnreadNotificationsAction(),
+      ]);
+      setItems(list);
+      setUnreadCount(count);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function toggleOpen() {
     const next = !open;
     setOpen(next);
-    if (next) await ensureLoaded();
+    if (next) await refreshInbox();
   }
 
   function hrefFor(n: AppNotification): string {
