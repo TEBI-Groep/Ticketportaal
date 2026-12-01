@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { listWatcherUserIds } from "@/data/watchers";
@@ -50,6 +51,8 @@ function mapNotification(row: NotificationRow): AppNotification {
 
 /** Unread count for the shell bell badge (own rows only via RLS). */
 export async function countUnreadNotifications(): Promise<number> {
+  // Inbox is live user state — never serve a cached unread count.
+  noStore();
   if (!isSupabaseConfigured()) return 0;
   try {
     const supabase = await createClient();
@@ -68,6 +71,8 @@ export async function countUnreadNotifications(): Promise<number> {
 export async function listMyNotifications(
   limit = 20,
 ): Promise<AppNotification[]> {
+  // Match the badge: always read fresh rows when the panel opens.
+  noStore();
   if (!isSupabaseConfigured()) return [];
   try {
     const supabase = await createClient();
