@@ -1,7 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { flushPendingEmailDeliveries } from "@/data/mail";
-import { notificationSnippet } from "@/data/notifications";
+import {
+  notificationMailBody,
+  notificationSnippet,
+} from "@/data/notifications";
 import {
   htmlEmailToCommentText,
   stripQuotedReply,
@@ -263,7 +266,9 @@ export async function processMissiveIncomingEmail(
     ticketId,
     userId,
   );
+  // Short body for the bell; fuller mailBody for outbound notification email.
   const snippet = notificationSnippet(bodyText);
+  const mailBody = notificationMailBody(bodyText);
   const { data: inserted, error: notifyError } = await admin.rpc(
     "notify_ticket_users_system",
     {
@@ -277,6 +282,7 @@ export async function processMissiveIncomingEmail(
         actorId: userId,
         actorNaam: auteurNaam,
         snippet,
+        mailBody,
         source: "email",
       },
       p_actor_id: userId,
