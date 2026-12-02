@@ -21,6 +21,8 @@ import { StarRating } from "@/components/StarRating";
 import { TicketAttachments } from "@/components/TicketAttachments";
 import { TicketLinks } from "@/components/TicketLinks";
 import { TicketWatchBell } from "@/components/TicketWatchBell";
+import { TicketWatchersManage } from "@/components/TicketWatchersManage";
+import type { TicketWatcher } from "@/data/watchers";
 import {
   BEDRIJF_LABEL,
   forcesBedrijfsbreed,
@@ -70,6 +72,8 @@ interface TicketItDetailProps {
   melders: User[];
   departments: string[];
   watching: boolean;
+  /** Current ticket_watchers rows for Beheerder manage UI. */
+  watchers: TicketWatcher[];
   currentUserId: string;
   viewerRol: UserRole;
   /** Highlight an IT note when opened from a notification. */
@@ -92,6 +96,7 @@ export function TicketItDetail({
   melders,
   departments,
   watching,
+  watchers,
   currentUserId,
   viewerRol,
   highlightNoteId = null,
@@ -521,6 +526,12 @@ export function TicketItDetail({
           highlightNoteId={highlightNoteId}
         />
         <TicketLinks ticketId={ticket.id} initialLinks={links} />
+        {/* Quiet volgers disclosure — collapsed until a Beheerder opens it. */}
+        <TicketWatchersManage
+          ticketId={ticket.id}
+          initialWatchers={watchers}
+          candidates={melders}
+        />
       </aside>
     </div>
   );

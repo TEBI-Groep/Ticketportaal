@@ -19,7 +19,7 @@ import {
   getTicketById,
 } from "@/data/tickets";
 import { listDepartments, listUsers, listUitvoerders } from "@/data/users";
-import { isWatchingTicket } from "@/data/watchers";
+import { isWatchingTicket, listTicketWatchers } from "@/data/watchers";
 import {
   TYPE_LABEL,
   formatAfdelingen,
@@ -78,6 +78,7 @@ async function TicketDetailContent({
     melders,
     departments,
     watching,
+    watchers,
   ] = await Promise.all([
     getCommentsForTicket(ticket.id),
     isIt ? getItNotesForTicket(ticket.id) : Promise.resolve([]),
@@ -88,6 +89,8 @@ async function TicketDetailContent({
     isIt ? listUsers() : Promise.resolve([]),
     isIt ? listDepartments() : Promise.resolve([]),
     isWatchingTicket(ticket.id, user.id),
+    // Volgers list only for Beheerder manage UI.
+    isIt ? listTicketWatchers(ticket.id) : Promise.resolve([]),
   ]);
   const activeMelders = melders.filter(
     (u) => u.actief || u.id === ticket.melderId,
@@ -118,6 +121,7 @@ async function TicketDetailContent({
           melders={activeMelders}
           departments={departments}
           watching={watching}
+          watchers={watchers}
           currentUserId={user.id}
           viewerRol={user.rol}
           highlightNoteId={highlightNoteId ?? null}

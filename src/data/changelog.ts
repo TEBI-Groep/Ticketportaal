@@ -20,6 +20,12 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-02",
+    title: "Volgers toevoegen op ticketdetail",
+    description:
+      "Beheerders beheren volgers via een compacte, standaard ingeklapte sectie onder Interne notities. Niet-Beheerders blijven zichzelf volgen via de bel.",
+  },
+  {
     date: "2026-12-01",
     title: "Meldingenbel toont actuele inbox",
     description:
