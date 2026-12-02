@@ -109,6 +109,67 @@ function uniqueNames(names: string[]): string[] {
   ];
 }
 
+type SupabaseServer = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * After melder_id changes: drop stale reason=melder rows and ensure the
+ * current melder is watching with reason "melder" (Volgers UI label).
+ * Uses delete+insert (no UPDATE grant on ticket_watchers).
+ */
+async function syncMelderWatcherRow(
+  supabase: SupabaseServer,
+  ticketId: string,
+  melderId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Anyone still tagged (melder) who is not the current melder.
+  const { error: clearError } = await supabase
+    .from("ticket_watchers")
+    .delete()
+    .eq("ticket_id", ticketId)
+    .eq("reason", "melder")
+    .neq("user_id", melderId);
+  if (clearError) {
+    return { ok: false, error: clearError.message };
+  }
+
+  const { data: existing, error: existingError } = await supabase
+    .from("ticket_watchers")
+    .select("user_id, reason")
+    .eq("ticket_id", ticketId)
+    .eq("user_id", melderId)
+    .maybeSingle();
+  if (existingError) {
+    return { ok: false, error: existingError.message };
+  }
+
+  if (existing?.reason === "melder") {
+    return { ok: true };
+  }
+
+  // Replace a manual row (or insert fresh) so the UI shows (melder).
+  if (existing) {
+    const { error: deleteError } = await supabase
+      .from("ticket_watchers")
+      .delete()
+      .eq("ticket_id", ticketId)
+      .eq("user_id", melderId);
+    if (deleteError) {
+      return { ok: false, error: deleteError.message };
+    }
+  }
+
+  const { error: insertError } = await supabase.from("ticket_watchers").insert({
+    ticket_id: ticketId,
+    user_id: melderId,
+    reason: "melder",
+  });
+  if (insertError) {
+    return { ok: false, error: insertError.message };
+  }
+
+  return { ok: true };
+}
+
 async function resolveDepartmentIds(
   supabase: Awaited<ReturnType<typeof createClient>>,
   names: string[],
@@ -466,6 +527,17 @@ export async function updateTicketItAction(
 
     if (error) {
       return { ok: false, error: error.message };
+    }
+
+    // Keep volgers in sync: (melder) watcher must match tickets.melder_id.
+    // Always run (idempotent) so earlier mismatches heal on the next IT save.
+    const synced = await syncMelderWatcherRow(
+      supabase,
+      input.id,
+      input.melderId,
+    );
+    if (!synced.ok) {
+      return { ok: false, error: synced.error };
     }
 
     const { error: deleteError } = await supabase
