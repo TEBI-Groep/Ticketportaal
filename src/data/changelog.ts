@@ -21,6 +21,12 @@ export type ChangelogEntry = {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-02",
+    title: "Volger (melder) volgt melder-wijziging",
+    description:
+      "Als de melder van een ticket wijzigt, verdwijnt de oude melder als auto-volger en komt de nieuwe melder in de Volgers-lijst met label (melder).",
+  },
+  {
+    date: "2026-12-02",
     title: "Volgers toevoegen op ticketdetail",
     description:
       "Beheerders beheren volgers via een compacte, standaard ingeklapte sectie onder Interne notities. Niet-Beheerders blijven zichzelf volgen via de bel.",
