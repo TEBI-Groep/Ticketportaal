@@ -23,7 +23,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     date: "2026-12-02",
     title: "Volgers toevoegen op ticketdetail",
     description:
-      "Op ticketdetail kunnen Beheerders andere gebruikers als volger toevoegen of verwijderen. Niet-Beheerders blijven zichzelf volgen via de bel.",
+      "Beheerders beheren volgers via een compacte, standaard ingeklapte sectie onder Interne notities. Niet-Beheerders blijven zichzelf volgen via de bel.",
   },
   {
     date: "2026-12-01",

@@ -407,17 +407,6 @@ export function TicketItDetail({
               />
             </dd>
           </div>
-          {/* Beheerder can add/remove other users as ticket volgers. */}
-          <div className="kv" style={{ gridColumn: "1 / -1" }}>
-            <dt>Volgers</dt>
-            <dd>
-              <TicketWatchersManage
-                ticketId={ticket.id}
-                initialWatchers={watchers}
-                candidates={melders}
-              />
-            </dd>
-          </div>
           {/* Dates grouped together. */}
           <div className="kv">
             <dt>Aangemaakt</dt>
@@ -537,6 +526,12 @@ export function TicketItDetail({
           highlightNoteId={highlightNoteId}
         />
         <TicketLinks ticketId={ticket.id} initialLinks={links} />
+        {/* Quiet volgers disclosure — collapsed until a Beheerder opens it. */}
+        <TicketWatchersManage
+          ticketId={ticket.id}
+          initialWatchers={watchers}
+          candidates={melders}
+        />
       </aside>
     </div>
   );

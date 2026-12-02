@@ -1,14 +1,56 @@
-/* Compact volgers list + add picker on IT ticket detail. */
+/* Subtle volgers disclosure in the IT rail (collapsed by default). */
 
 .wrap {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  user-select: none;
+}
+
+/* Hide the default disclosure marker for a quieter look. */
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::marker {
+  content: "";
+}
+
+.summary:hover {
+  color: var(--ink-soft);
+}
+
+.summaryLabel {
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.summaryCount {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
   display: grid;
   gap: 0.45rem;
+  margin-top: 0.55rem;
 }
 
 .list {
   list-style: none;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.15rem;
   margin: 0;
   padding: 0;
 }
@@ -28,10 +70,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .reason {
-  margin-left: 0.35rem;
+  margin-left: 0.3rem;
   color: var(--ink-muted);
   font-weight: 500;
   font-size: 0.75rem;
@@ -39,12 +82,12 @@
 
 .removeBtn {
   margin: 0;
-  padding: 0 0.3rem;
+  padding: 0 0.25rem;
   border: none;
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -61,27 +104,15 @@
 .empty {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
-}
-
-.compose {
-  display: grid;
-  gap: 0.25rem;
 }
 
 .select {
   width: 100%;
   min-width: 0;
   font-size: 0.8125rem;
-  padding: 0.35rem 0.45rem;
-}
-
-.hint {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
+  padding: 0.3rem 0.4rem;
 }
 
 .error {

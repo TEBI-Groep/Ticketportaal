@@ -24,8 +24,8 @@ function reasonLabel(reason: string): string | null {
 }
 
 /**
- * Beheerder-only: list ticket volgers and add/remove other users.
- * Self-follow via the bell stays available separately.
+ * Beheerder-only volgers manager — collapsed by default in the IT rail.
+ * Self-follow via the header bell stays separate.
  */
 export function TicketWatchersManage({
   ticketId,
@@ -48,6 +48,7 @@ export function TicketWatchersManage({
   const addable = candidates.filter(
     (u) => u.actief && !watchingIds.has(u.id),
   );
+  const count = watchers.length;
 
   function addWatcher(userId: string) {
     if (!userId || pending) return;
@@ -79,35 +80,45 @@ export function TicketWatchersManage({
   }
 
   return (
-    <div className={styles.wrap}>
-      {watchers.length > 0 ? (
-        <ul className={styles.list}>
-          {watchers.map((w) => {
-            const tag = reasonLabel(w.reason);
-            return (
-              <li key={w.userId} className={styles.item}>
-                <span className={styles.name}>
-                  {w.naam}
-                  {tag ? <span className={styles.reason}>({tag})</span> : null}
-                </span>
-                <button
-                  type="button"
-                  className={styles.removeBtn}
-                  disabled={pending}
-                  onClick={() => removeWatcher(w.userId)}
-                  aria-label={`Verwijder ${w.naam} als volger`}
-                >
-                  ×
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className={styles.empty}>Nog geen volgers.</p>
-      )}
+    <details className={styles.wrap}>
+      {/* One-line summary keeps the rail quiet until needed. */}
+      <summary className={styles.summary}>
+        <span className={styles.summaryLabel}>Volgers</span>
+        <span className={styles.summaryCount}>
+          {count === 0 ? "geen" : String(count)}
+        </span>
+      </summary>
 
-      <div className={styles.compose}>
+      <div className={styles.body}>
+        {watchers.length > 0 ? (
+          <ul className={styles.list}>
+            {watchers.map((w) => {
+              const tag = reasonLabel(w.reason);
+              return (
+                <li key={w.userId} className={styles.item}>
+                  <span className={styles.name}>
+                    {w.naam}
+                    {tag ? (
+                      <span className={styles.reason}>({tag})</span>
+                    ) : null}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.removeBtn}
+                    disabled={pending}
+                    onClick={() => removeWatcher(w.userId)}
+                    aria-label={`Verwijder ${w.naam} als volger`}
+                  >
+                    ×
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Nog geen volgers.</p>
+        )}
+
         <select
           className={`select-input ${styles.select}`}
           value={pick}
@@ -121,8 +132,8 @@ export function TicketWatchersManage({
         >
           <option value="">
             {addable.length === 0
-              ? "Geen gebruikers om toe te voegen"
-              : "Volger toevoegen…"}
+              ? "Niemand om toe te voegen"
+              : "Toevoegen…"}
           </option>
           {addable.map((u) => (
             <option key={u.id} value={u.id}>
@@ -130,16 +141,13 @@ export function TicketWatchersManage({
             </option>
           ))}
         </select>
-        <p className={styles.hint}>
-          Volgers krijgen updates over dit ticket (zoals e-mail later).
-        </p>
-      </div>
 
-      {error ? (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
+        {error ? (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </details>
   );
 }
