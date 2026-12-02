@@ -18,6 +18,7 @@ type PendingDeliveryRow = {
     kind: string;
     title: string;
     body: string | null;
+    payload: { mailBody?: string } | null;
     profiles: { naam: string; email: string; actief: boolean } | null;
     tickets: {
       id: string;
@@ -80,6 +81,7 @@ export async function flushPendingEmailDeliveries(options?: {
         kind,
         title,
         body,
+        payload,
         profiles!notifications_user_id_fkey ( naam, email, actief ),
         tickets!notifications_ticket_id_fkey ( id, ticketnummer, onderwerp )
       )
@@ -158,10 +160,15 @@ export async function flushPendingEmailDeliveries(options?: {
       conversationId = thread?.missive_conversation_id ?? null;
     }
 
+    // Prefer fuller payload.mailBody for updates; fall back to short bell body.
+    const mailBody =
+      typeof notification.payload?.mailBody === "string"
+        ? notification.payload.mailBody
+        : notification.body;
     const content = buildNotificationEmail({
       kind: notification.kind,
       title: notification.title,
-      body: notification.body,
+      body: mailBody,
       ticketId: notification.ticket_id,
       ticketnummer: ticket?.ticketnummer,
       onderwerp: ticket?.onderwerp,

@@ -79,7 +79,7 @@ function createdMailBody(label: string, bodyText: string | null): string {
   <p style="margin:0 0 12px;"><strong>${escapeHtml(label)}</strong></p>
   ${
     bodyText
-      ? `<p style="margin:0;color:#444;">${escapeHtml(bodyText)}</p>`
+      ? `<p style="margin:0;color:#444;">${formatMailBodyHtml(bodyText)}</p>`
       : ""
   }`.trim();
 }
@@ -99,9 +99,14 @@ function updateMailBody(
   ${
     bodyText
       ? `<p style="margin:0 0 12px;">&nbsp;</p>
-  <p style="margin:0;color:#1a1a1a;font-size:17px;line-height:1.4;"><strong>${escapeHtml(bodyText)}</strong></p>`
+  <p style="margin:0;color:#1a1a1a;font-size:17px;line-height:1.4;"><strong>${formatMailBodyHtml(bodyText)}</strong></p>`
       : ""
   }`.trim();
+}
+
+/** Escape HTML and turn newlines into <br> so longer update texts stay readable. */
+function formatMailBodyHtml(value: string): string {
+  return escapeHtml(value).replace(/\r\n|\r|\n/g, "<br>\n");
 }
 
 /**

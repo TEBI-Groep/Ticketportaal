@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { one } from "@/lib/supabase/embed";
 import { flushPendingEmailDeliveries } from "@/data/mail";
 import {
+  notificationMailBody,
   notificationSnippet,
   notifyTicketUsers,
   resolveTicketNotifyRecipients,
@@ -75,10 +76,11 @@ export async function addCommentAction(
       melderId: ticket?.melder_id,
       eigenaarId: ticket?.eigenaar_id,
     });
-    // Body is the update text only — mail template already shows ticketnummer · onderwerp.
-    const snippet = notificationSnippet(
-      tekst || (options.hasAttachments ? "Bijlage(n) toegevoegd" : ""),
-    );
+    // Bell gets a short snippet; email gets fuller text via payload.mailBody.
+    const rawBody =
+      tekst || (options.hasAttachments ? "Bijlage(n) toegevoegd" : "");
+    const snippet = notificationSnippet(rawBody);
+    const mailBody = notificationMailBody(rawBody);
     const inserted = await notifyTicketUsers({
       ticketId,
       recipientIds: recipients,
@@ -90,6 +92,7 @@ export async function addCommentAction(
         actorId: user.id,
         actorNaam: comment.auteurNaam,
         snippet,
+        mailBody,
       },
     });
 

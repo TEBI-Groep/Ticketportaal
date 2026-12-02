@@ -127,6 +127,8 @@ export interface AppNotification {
     actorId?: string;
     actorNaam?: string;
     snippet?: string;
+    /** Fuller comment/update text for email (bell keeps the short body). */
+    mailBody?: string;
     fromStatus?: TicketStatus;
     toStatus?: TicketStatus;
   };

@@ -35,6 +35,9 @@ function mapNotification(row: NotificationRow): AppNotification {
       actorNaam:
         typeof payload.actorNaam === "string" ? payload.actorNaam : undefined,
       snippet: typeof payload.snippet === "string" ? payload.snippet : undefined,
+      // Fuller update text for email; bell keeps using body/snippet.
+      mailBody:
+        typeof payload.mailBody === "string" ? payload.mailBody : undefined,
       fromStatus:
         typeof payload.fromStatus === "string"
           ? (payload.fromStatus as TicketStatus)
@@ -88,9 +91,32 @@ export async function listMyNotifications(
   }
 }
 
-/** Truncate note/comment body for notification preview. */
+/** Truncate note/comment body for in-app bell / inbox preview. */
 export function notificationSnippet(tekst: string, max = 80): string {
   const trimmed = tekst.trim().replace(/\s+/g, " ");
+  if (trimmed.length <= max) return trimmed;
+  return `${trimmed.slice(0, max - 1)}…`;
+}
+
+/**
+ * Soft cap for notification emails. Portal comments are already ≤2000 in the
+ * UI; this headroom covers full updates without unbounded pastes.
+ */
+export const NOTIFICATION_MAIL_BODY_MAX = 4000;
+
+/**
+ * Fuller text for the email path. Keeps line breaks (unlike the bell snippet)
+ * and only truncates above NOTIFICATION_MAIL_BODY_MAX.
+ */
+export function notificationMailBody(
+  tekst: string,
+  max = NOTIFICATION_MAIL_BODY_MAX,
+): string {
+  // Collapse horizontal whitespace; keep newlines for readable mail bodies.
+  const trimmed = tekst
+    .trim()
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n");
   if (trimmed.length <= max) return trimmed;
   return `${trimmed.slice(0, max - 1)}…`;
 }

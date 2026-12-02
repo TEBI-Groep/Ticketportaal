@@ -21,6 +21,12 @@ export type ChangelogEntry = {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-02",
+    title: "Langere tekst in update-mails",
+    description:
+      "E-mails over Updates & vragen bevatten nu de (bijna) volledige update-tekst in plaats van alleen de korte preview uit de meldingenbel.",
+  },
+  {
+    date: "2026-12-02",
     title: "Volger (melder) volgt melder-wijziging",
     description:
       "Als de melder van een ticket wijzigt, verdwijnt de oude melder als auto-volger en komt de nieuwe melder in de Volgers-lijst met label (melder).",
