@@ -254,12 +254,13 @@ export function NotificationBell({
                     {n.body ? (
                       <span className={styles.itemBody}>{n.body}</span>
                     ) : null}
-                    <time
-                      className={styles.itemTime}
-                      dateTime={n.createdAt}
-                    >
-                      {formatDateTime(n.createdAt)}
-                    </time>
+                    {/* Ticketnummer + date share the muted meta style. */}
+                    <span className={styles.itemTime}>
+                      {n.ticketnummer ? `${n.ticketnummer} · ` : null}
+                      <time dateTime={n.createdAt}>
+                        {formatDateTime(n.createdAt)}
+                      </time>
+                    </span>
                   </button>
                   <button
                     type="button"

@@ -117,6 +117,8 @@ export type NotificationKind =
 export interface AppNotification {
   id: string;
   ticketId: string | null;
+  /** Display number from tickets (TP-###); null when no linked ticket. */
+  ticketnummer: string | null;
   kind: NotificationKind;
   title: string;
   body: string | null;
