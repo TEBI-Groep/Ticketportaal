@@ -8,10 +8,13 @@ import type {
   TicketStatus,
 } from "@/lib/types";
 
+/** Fields we pull from the tickets embed for the bell meta line. */
+type TicketJoinFields = { ticketnummer: string; onderwerp: string };
+
 /** Supabase may type a many-to-one embed as object or array. */
-type TicketnummerJoin =
-  | { ticketnummer: string }
-  | { ticketnummer: string }[]
+type TicketJoin =
+  | TicketJoinFields
+  | TicketJoinFields[]
   | null;
 
 type NotificationRow = {
@@ -24,25 +27,32 @@ type NotificationRow = {
   read_at: string | null;
   created_at: string;
   /** Joined tickets row (or null when ticket_id is unset). */
-  tickets?: TicketnummerJoin;
+  tickets?: TicketJoin;
 };
 
-/** Pull ticketnummer from a tickets embed whether object or one-element array. */
-function ticketnummerFromJoin(tickets: TicketnummerJoin | undefined): string | null {
+/**
+ * Normalize a tickets embed to a single object whether Supabase typed it
+ * as object or one-element array (Vercel typecheck has bitten us on this).
+ */
+function ticketFromJoin(
+  tickets: TicketJoin | undefined,
+): TicketJoinFields | null {
   if (!tickets) return null;
   if (Array.isArray(tickets)) {
-    return tickets[0]?.ticketnummer ?? null;
+    return tickets[0] ?? null;
   }
-  return tickets.ticketnummer ?? null;
+  return tickets;
 }
 
 function mapNotification(row: NotificationRow): AppNotification {
   const payload = (row.payload ?? {}) as AppNotification["payload"];
+  // From the tickets join — one select, no per-row lookups.
+  const ticket = ticketFromJoin(row.tickets);
   return {
     id: row.id,
     ticketId: row.ticket_id,
-    // From the tickets join — one select, no per-row lookups.
-    ticketnummer: ticketnummerFromJoin(row.tickets),
+    ticketnummer: ticket?.ticketnummer ?? null,
+    onderwerp: ticket?.onderwerp ?? null,
     kind: row.kind as NotificationKind,
     title: row.title,
     body: row.body,
@@ -110,7 +120,7 @@ export async function listMyNotifications(
         payload,
         read_at,
         created_at,
-        tickets!notifications_ticket_id_fkey ( ticketnummer )
+        tickets!notifications_ticket_id_fkey ( ticketnummer, onderwerp )
       `,
       )
       .order("created_at", { ascending: false })

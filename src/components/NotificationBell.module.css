@@ -180,9 +180,41 @@
   overflow: hidden;
 }
 
-.itemTime {
+/* One muted meta row: TP-### · title… · date (title truncates). */
+.itemMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
   font-size: 0.7rem;
   color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.itemTicketnummer {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemOnderwerp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Slightly softer than ticketnummer/date so preview stays primary. */
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+.itemMetaSep {
+  flex-shrink: 0;
+}
+
+.itemTime {
+  flex-shrink: 0;
+  font-size: inherit;
+  color: inherit;
 }
 
 .empty {

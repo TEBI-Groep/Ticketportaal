@@ -254,10 +254,38 @@ export function NotificationBell({
                     {n.body ? (
                       <span className={styles.itemBody}>{n.body}</span>
                     ) : null}
-                    {/* Ticketnummer + date share the muted meta style. */}
-                    <span className={styles.itemTime}>
-                      {n.ticketnummer ? `${n.ticketnummer} · ` : null}
-                      <time dateTime={n.createdAt}>
+                    {/* Ticketnummer + title (truncated) + date — muted meta. */}
+                    <span className={styles.itemMeta}>
+                      {n.ticketnummer ? (
+                        <span className={styles.itemTicketnummer}>
+                          {n.ticketnummer}
+                        </span>
+                      ) : null}
+                      {n.onderwerp ? (
+                        <>
+                          {n.ticketnummer ? (
+                            <span className={styles.itemMetaSep} aria-hidden>
+                              ·
+                            </span>
+                          ) : null}
+                          {/* title attr keeps full subject on hover when truncated */}
+                          <span
+                            className={styles.itemOnderwerp}
+                            title={n.onderwerp}
+                          >
+                            {n.onderwerp}
+                          </span>
+                        </>
+                      ) : null}
+                      {n.ticketnummer || n.onderwerp ? (
+                        <span className={styles.itemMetaSep} aria-hidden>
+                          ·
+                        </span>
+                      ) : null}
+                      <time
+                        className={styles.itemTime}
+                        dateTime={n.createdAt}
+                      >
                         {formatDateTime(n.createdAt)}
                       </time>
                     </span>
