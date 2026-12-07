@@ -17,6 +17,8 @@ type NotificationRow = {
   payload: Record<string, unknown> | null;
   read_at: string | null;
   created_at: string;
+  /** Joined tickets row (or null when ticket_id is unset). */
+  tickets?: { ticketnummer: string } | null;
 };
 
 function mapNotification(row: NotificationRow): AppNotification {
@@ -24,6 +26,8 @@ function mapNotification(row: NotificationRow): AppNotification {
   return {
     id: row.id,
     ticketId: row.ticket_id,
+    // From the tickets join — one select, no per-row lookups.
+    ticketnummer: row.tickets?.ticketnummer ?? null,
     kind: row.kind as NotificationKind,
     title: row.title,
     body: row.body,
@@ -81,7 +85,19 @@ export async function listMyNotifications(
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("notifications")
-      .select("id, ticket_id, kind, title, body, payload, read_at, created_at")
+      .select(
+        `
+        id,
+        ticket_id,
+        kind,
+        title,
+        body,
+        payload,
+        read_at,
+        created_at,
+        tickets!notifications_ticket_id_fkey ( ticketnummer )
+      `,
+      )
       .order("created_at", { ascending: false })
       .limit(limit);
     if (error || !data) return [];
