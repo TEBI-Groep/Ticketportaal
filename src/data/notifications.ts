@@ -8,6 +8,12 @@ import type {
   TicketStatus,
 } from "@/lib/types";
 
+/** Supabase may type a many-to-one embed as object or array. */
+type TicketnummerJoin =
+  | { ticketnummer: string }
+  | { ticketnummer: string }[]
+  | null;
+
 type NotificationRow = {
   id: string;
   ticket_id: string | null;
@@ -18,8 +24,17 @@ type NotificationRow = {
   read_at: string | null;
   created_at: string;
   /** Joined tickets row (or null when ticket_id is unset). */
-  tickets?: { ticketnummer: string } | null;
+  tickets?: TicketnummerJoin;
 };
+
+/** Pull ticketnummer from a tickets embed whether object or one-element array. */
+function ticketnummerFromJoin(tickets: TicketnummerJoin | undefined): string | null {
+  if (!tickets) return null;
+  if (Array.isArray(tickets)) {
+    return tickets[0]?.ticketnummer ?? null;
+  }
+  return tickets.ticketnummer ?? null;
+}
 
 function mapNotification(row: NotificationRow): AppNotification {
   const payload = (row.payload ?? {}) as AppNotification["payload"];
@@ -27,7 +42,7 @@ function mapNotification(row: NotificationRow): AppNotification {
     id: row.id,
     ticketId: row.ticket_id,
     // From the tickets join — one select, no per-row lookups.
-    ticketnummer: row.tickets?.ticketnummer ?? null,
+    ticketnummer: ticketnummerFromJoin(row.tickets),
     kind: row.kind as NotificationKind,
     title: row.title,
     body: row.body,
