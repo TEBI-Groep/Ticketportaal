@@ -119,6 +119,8 @@ export interface AppNotification {
   ticketId: string | null;
   /** Display number from tickets (TP-###); null when no linked ticket. */
   ticketnummer: string | null;
+  /** Ticket subject from the same join; null when no linked ticket. */
+  onderwerp: string | null;
   kind: NotificationKind;
   title: string;
   body: string | null;

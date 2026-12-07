@@ -21,6 +21,12 @@ export type ChangelogEntry = {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-07",
+    title: "Tickettitel in meldingenbel",
+    description:
+      "Bij elke melding staat nu ook de tickettitel (onderwerp) compact naast het ticketnummer, met ellipsis bij lange titels. De previewtekst van de melding blijft goed leesbaar.",
+  },
+  {
+    date: "2026-12-07",
     title: "Ticketnummer in meldingenbel",
     description:
       "In de meldingenlijst van de bel staat het ticketnummer (TP-…) vóór de datum, zodat je sneller ziet om welk ticket het gaat. De previewtekst blijft ongewijzigd.",
