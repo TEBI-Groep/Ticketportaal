@@ -15,6 +15,11 @@ export type MissiveSendInput = {
   html: string;
   /** Existing Missive conversation to reply into (per-ticket per-user thread). */
   conversationId?: string | null;
+  /**
+   * Real email attachments (Missive Drafts API).
+   * Max 25 files; total JSON payload must stay under 10 MB.
+   */
+  attachments?: { base64_data: string; filename: string }[];
 };
 
 export type MissiveSendResult =
@@ -54,6 +59,11 @@ export async function sendMissiveEmail(
 
   if (input.conversationId) {
     draft.conversation = input.conversationId;
+  }
+
+  // Attach files as Missive MIME parts when the caller packed them under the API limit.
+  if (input.attachments && input.attachments.length > 0) {
+    draft.attachments = input.attachments;
   }
 
   try {

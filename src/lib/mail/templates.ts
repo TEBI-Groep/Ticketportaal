@@ -1,6 +1,7 @@
 import type { NotificationKind } from "@/lib/types";
 import { getAppBaseUrl } from "@/lib/missive/env";
 import { TEBI_IT_SIGNATURE_HTML } from "@/lib/mail/tebi-it-signature";
+import type { MailBijlageLink } from "@/lib/mail/comment-attachments";
 
 export type MailContent = {
   subject: string;
@@ -16,6 +17,8 @@ type TemplateInput = {
   onderwerp?: string | null;
   /** Existing root subject for Re: threading. */
   rootSubject?: string | null;
+  /** Comment bijlagen listed in the body (attached and/or as download links). */
+  bijlagen?: MailBijlageLink[];
 };
 
 /** Build subject + HTML for a queued notification email. */
@@ -48,9 +51,12 @@ export function buildNotificationEmail(input: TemplateInput): MailContent {
       ? createdMailBody(label, bodyText)
       : updateMailBody(input.title, label, bodyText);
 
+  const bijlagenHtml = bijlagenMailSection(input.bijlagen);
+
   const html = `
 <div style="font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;">
   ${mainHtml}
+  ${bijlagenHtml}
   <!-- Extra blank line between content and the Open ticket button. -->
   <p style="margin:0 0 20px;">&nbsp;</p>
   <p style="margin:0 0 20px;">
@@ -107,6 +113,39 @@ function updateMailBody(
 /** Escape HTML and turn newlines into <br> so longer update texts stay readable. */
 function formatMailBodyHtml(value: string): string {
   return escapeHtml(value).replace(/\r\n|\r|\n/g, "<br>\n");
+}
+
+/**
+ * List comment files under the update text.
+ * Attached files are named; oversized files get a 7-day download link.
+ */
+function bijlagenMailSection(bijlagen: MailBijlageLink[] | undefined): string {
+  if (!bijlagen || bijlagen.length === 0) return "";
+
+  const allAttached = bijlagen.every((file) => file.attached);
+  const intro = allAttached
+    ? "Bijlagen (ook in deze e-mail als bijlage):"
+    : "Bijlagen (te grote of te veel bestanden staan als downloadlink; links blijven 7 dagen geldig):";
+
+  const items = bijlagen
+    .map((file) => {
+      const name = escapeHtml(file.fileName);
+      if (file.attached) {
+        return `<li style="margin:0 0 4px;">${name}</li>`;
+      }
+      if (file.downloadUrl) {
+        return `<li style="margin:0 0 4px;"><a href="${escapeAttr(file.downloadUrl)}">${name}</a> — downloaden</li>`;
+      }
+      return `<li style="margin:0 0 4px;">${name} — open het ticket om te downloaden</li>`;
+    })
+    .join("\n");
+
+  return `
+  <p style="margin:16px 0 8px;"><strong>${escapeHtml(intro)}</strong></p>
+  <ul style="margin:0 0 12px;padding-left:20px;">
+    ${items}
+  </ul>
+  <p style="margin:0 0 12px;font-size:13px;color:#555;">Dezelfde bestanden staan ook op het ticket.</p>`.trim();
 }
 
 /**
