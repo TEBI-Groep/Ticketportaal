@@ -5,7 +5,10 @@ import type { TicketAttachment, TicketComment } from "@/lib/types";
 import { formatDateTime, ROLE_LABEL } from "@/lib/labels";
 import { MAX_ATTACHMENT_LABEL } from "@/lib/attachment-rules";
 import { linkifyText } from "@/lib/linkify";
-import { addCommentAction } from "@/app/actions/comments";
+import {
+  addCommentAction,
+  flushTicketCommentEmailsAction,
+} from "@/app/actions/comments";
 import { uploadTicketAttachment } from "@/lib/upload-attachment";
 import styles from "./CommentThread.module.css";
 
@@ -89,11 +92,20 @@ export function CommentThread({
     setTekst("");
     setFiles([]);
     if (fileInputRef.current) fileInputRef.current.value = "";
+
+    // Mail was queued but not sent yet, so the outbound message can include files.
+    if (pendingFiles.length > 0) {
+      const flushed = await flushTicketCommentEmailsAction(ticketId);
+      if (!flushed.ok) {
+        uploadErrors.push(`Mail: ${flushed.error}`);
+      }
+    }
+
     setSending(false);
 
     if (uploadErrors.length > 0) {
       setError(
-        `Update geplaatst, maar niet alle bijlagen lukten: ${uploadErrors.join(" · ")}`,
+        `Update geplaatst, maar niet alle bijlagen of mails lukten: ${uploadErrors.join(" · ")}`,
       );
     }
   }
@@ -110,7 +122,8 @@ export function CommentThread({
         <p className="form-hint">
           Deel extra info of stel een vraag. Je kunt ook bijlagen toevoegen
           (max. {MAX_ATTACHMENT_LABEL}). Abonnees van dit ticket krijgen een
-          melding.
+          melding; bijlagen gaan mee in de e-mail (als bestand, of als
+          downloadlink als ze te groot zijn).
         </p>
       </header>
 

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActiveUserAction } from "@/data/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { one } from "@/lib/supabase/embed";
 import { flushPendingEmailDeliveries } from "@/data/mail";
 import {
@@ -99,13 +100,55 @@ export async function addCommentAction(
     revalidatePath(`/ticket/${ticketId}`);
     if (inserted > 0) {
       revalidatePath("/", "layout");
-      await flushPendingEmailDeliveries({ ticketId });
+      // Comment bijlagen upload after this action. Flushing now would send mail
+      // before Storage rows exist, so the client flushes after uploads finish.
+      if (!options.hasAttachments) {
+        await flushPendingEmailDeliveries({ ticketId });
+      }
     }
     return { ok: true, comment };
   } catch (err) {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Plaatsen mislukt.",
+    };
+  }
+}
+
+/**
+ * Send queued ticket mails after comment bijlagen have been stored.
+ * Later flushes (status, next update, inbound mail) still pick up pending rows.
+ */
+export async function flushTicketCommentEmailsAction(
+  ticketId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!ticketId) {
+    return { ok: false, error: "Ticket ontbreekt." };
+  }
+  const gate = await requireActiveUserAction();
+  if (!gate.ok) return gate;
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is niet geconfigureerd op deze omgeving." };
+  }
+
+  try {
+    // RLS: only flush when the caller can see this ticket.
+    const supabase = await createClient();
+    const { data: ticket } = await supabase
+      .from("tickets")
+      .select("id")
+      .eq("id", ticketId)
+      .maybeSingle();
+    if (!ticket) {
+      return { ok: false, error: "Ticket niet gevonden." };
+    }
+
+    await flushPendingEmailDeliveries({ ticketId });
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Mail versturen mislukt.",
     };
   }
 }

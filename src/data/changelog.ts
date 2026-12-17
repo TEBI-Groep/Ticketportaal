@@ -20,6 +20,12 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    title: "Bijlagen in update-mails",
+    description:
+      "E-mails over Updates & vragen bevatten nu de bijlagen van die update: als echte e-mailbijlage wanneer ze in de Missive-limiet passen, anders als downloadlink (7 dagen geldig).",
+  },
+  {
     date: "2026-12-07",
     title: "Tickettitel in meldingenbel",
     description:

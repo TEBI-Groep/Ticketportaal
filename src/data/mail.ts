@@ -3,6 +3,11 @@ import { isMissiveConfigured } from "@/lib/missive/env";
 import { sendMissiveEmail } from "@/lib/missive/client";
 import { buildNotificationEmail } from "@/lib/mail/templates";
 import {
+  loadCommentFilesForMail,
+  packCommentFilesAsLinksOnly,
+  packCommentFilesForMail,
+} from "@/lib/mail/comment-attachments";
+import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   prefersEmailForKind,
   type NotificationPreferences,
@@ -18,7 +23,7 @@ type PendingDeliveryRow = {
     kind: string;
     title: string;
     body: string | null;
-    payload: { mailBody?: string } | null;
+    payload: { mailBody?: string; commentId?: string } | null;
     profiles: { naam: string; email: string; actief: boolean } | null;
     tickets: {
       id: string;
@@ -102,6 +107,12 @@ export async function flushPendingEmailDeliveries(options?: {
     return result;
   }
 
+  // Reuse Storage downloads when several recipients get the same comment mail.
+  const commentFileCache = new Map<
+    string,
+    Awaited<ReturnType<typeof loadCommentFilesForMail>>
+  >();
+
   for (const row of data as unknown as PendingDeliveryRow[]) {
     const notification = row.notifications;
     const profile = notification?.profiles;
@@ -165,7 +176,29 @@ export async function flushPendingEmailDeliveries(options?: {
       typeof notification.payload?.mailBody === "string"
         ? notification.payload.mailBody
         : notification.body;
-    const content = buildNotificationEmail({
+
+    // Comment mails: attach bijlagen that belong to this Updates & vragen post.
+    const commentId =
+      notification.kind === "ticket_comment" &&
+      typeof notification.payload?.commentId === "string"
+        ? notification.payload.commentId
+        : null;
+    let commentFiles: Awaited<ReturnType<typeof loadCommentFilesForMail>> = [];
+    if (commentId && notification.ticket_id) {
+      const cached = commentFileCache.get(commentId);
+      if (cached) {
+        commentFiles = cached;
+      } else {
+        commentFiles = await loadCommentFilesForMail(
+          admin,
+          notification.ticket_id,
+          commentId,
+        );
+        commentFileCache.set(commentId, commentFiles);
+      }
+    }
+
+    const templateBase = {
       kind: notification.kind,
       title: notification.title,
       body: mailBody,
@@ -173,15 +206,43 @@ export async function flushPendingEmailDeliveries(options?: {
       ticketnummer: ticket?.ticketnummer,
       onderwerp: ticket?.onderwerp,
       rootSubject,
+    };
+    // First pass: HTML without bijlagen, so packing can budget the 10 MB JSON cap.
+    const draftHtml = buildNotificationEmail(templateBase).html;
+    let packed = packCommentFilesForMail(commentFiles, draftHtml);
+    let content = buildNotificationEmail({
+      ...templateBase,
+      bijlagen: packed.bijlagen,
     });
 
-    const send = await sendMissiveEmail({
+    let send = await sendMissiveEmail({
       toEmail: profile.email,
       toName: profile.naam,
       subject: content.subject,
       html: content.html,
       conversationId,
+      attachments: packed.missiveAttachments,
     });
+
+    // Payload/size failures: send again with download links only (no MIME parts).
+    if (
+      !send.ok &&
+      packed.missiveAttachments.length > 0 &&
+      looksLikePayloadLimitError(send.error)
+    ) {
+      packed = packCommentFilesAsLinksOnly(commentFiles);
+      content = buildNotificationEmail({
+        ...templateBase,
+        bijlagen: packed.bijlagen,
+      });
+      send = await sendMissiveEmail({
+        toEmail: profile.email,
+        toName: profile.naam,
+        subject: content.subject,
+        html: content.html,
+        conversationId,
+      });
+    }
 
     if (!send.ok) {
       await admin
@@ -224,6 +285,19 @@ export async function flushPendingEmailDeliveries(options?: {
   }
 
   return result;
+}
+
+/** True when Missive likely rejected the draft because the JSON body was too large. */
+function looksLikePayloadLimitError(error: string): boolean {
+  const lower = error.toLowerCase();
+  return (
+    lower.includes("10 mb") ||
+    lower.includes("10mb") ||
+    lower.includes("payload") ||
+    lower.includes("too large") ||
+    lower.includes("request entity") ||
+    lower.includes("413")
+  );
 }
 
 /** Load prefs for one user; missing row means all mail kinds on. */

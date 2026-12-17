@@ -33,7 +33,7 @@ App routes require a Supabase Auth session. Without URL/anon keys, login is the 
 
 All ticket and user data comes from Supabase. On **Vercel**, set at least `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project → Settings → Environment Variables), then redeploy.
 
-**Missive Phase A:** ticket create (ontvangstbevestiging), status changes, and Updates & vragen comments queue `notification_deliveries` and send via Missive when the token/from address are set. Without Missive env, deliveries are marked `skipped` and the app keeps working.
+**Missive Phase A:** ticket create (ontvangstbevestiging), status changes, and Updates & vragen comments queue `notification_deliveries` and send via Missive when the token/from address are set. Comment bijlagen go out as real Missive attachments when they fit the API cap (10 MB JSON, max 25 files); otherwise the mail lists 7-day download links. Without Missive env, deliveries are marked `skipped` and the app keeps working.
 
 **Missive Phase C (reply-by-mail):** replies in an existing ticket conversation create an Updates & vragen comment. Webhook URL: `POST /api/webhooks/missive`. In Missive: Settings → Rules → trigger **Incoming email** → action **Webhook** → that URL (+ optional signature secret = `MISSIVE_WEBHOOK_SECRET`). Only conversations stored in `ticket_email_threads` are imported.
 
